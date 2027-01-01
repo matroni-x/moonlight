@@ -9,9 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Reference Include="Lunar">
-      <HintPath>..\src\Lunar\bin\Debug\net8.0\Lunar.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\src\Lunar\Moonlight.csproj" />
   </ItemGroup>
 
 </Project>
