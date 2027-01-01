@@ -336,9 +336,17 @@ public class LibraryMapper
 
     private void InsertExceptionHandlers()
     {
-        if (!_processContext.CallRoutine<bool>(_processContext.GetNtdllSymbolAddress("RtlInsertInvertedFunctionTable"), CallingConvention.FastCall, DllBaseAddress, _peImage.Headers.PEHeader!.SizeOfImage))
+        // The routine returned BOOLEAN on older builds of Windows and returns NTSTATUS on current ones, so
+        // a zero means opposite things under the two: STATUS_SUCCESS under the second and FALSE under the
+        // first. Only a negative NTSTATUS is unambiguously a failure, and a build that still returns
+        // BOOLEAN reports success as one, so a negative value is what gets rejected here. Reading the
+        // result as a bool instead rejected the STATUS_SUCCESS that Windows 11 returns, which failed every
+        // mapping outright even though the insertion had worked
+        var status = _processContext.CallRoutine<int>(_processContext.GetNtdllSymbolAddress("RtlInsertInvertedFunctionTable"), CallingConvention.FastCall, DllBaseAddress, _peImage.Headers.PEHeader!.SizeOfImage);
+
+        if (status < 0)
         {
-            throw new ApplicationException("Failed to insert exception handlers");
+            throw new ApplicationException($"Failed to insert exception handlers (0x{status:X8})");
         }
     }
 
@@ -495,9 +503,9 @@ public class LibraryMapper
 
     private void RemoveExceptionHandlers()
     {
-        if (!_processContext.CallRoutine<bool>(_processContext.GetNtdllSymbolAddress("RtlRemoveInvertedFunctionTable"), CallingConvention.FastCall, DllBaseAddress))
-        {
-            throw new ApplicationException("Failed to remove exception handlers");
-        }
+        // This one returns void on current builds of Windows, so there is nothing in the return register
+        // worth reading and no way to tell a failure from a success. It returned BOOLEAN on older builds,
+        // and reading that is what made every unmapping fail here
+        _processContext.CallRoutine(_processContext.GetNtdllSymbolAddress("RtlRemoveInvertedFunctionTable"), CallingConvention.FastCall, DllBaseAddress);
     }
 }
