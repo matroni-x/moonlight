@@ -27,4 +27,11 @@
       <ProjectReference Include="..\..\src\Lunar\Moonlight.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+        <!-- Turns off parallel test collections. These tests start and kill processes, map images into
+             the test runner itself and register function tables in it, none of which is safe to do from
+             two collections at once. -->
+        <None Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
 </Project>
