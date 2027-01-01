@@ -1,4 +1,4 @@
-## Moonlight (Lunar fork)
+## Moonlight
 
 A native DLL mapping library that supports direct memory mapping
 
